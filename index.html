@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>مشترياتي</title>
+<style>
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#eef5ee;color:#1b3a1b}
+header{background:#2e7d32;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:19px}.sub{font-size:13px;opacity:.9;margin-top:3px}
+.box{background:#fff;margin:10px;padding:10px;border-radius:10px;box-shadow:0 1px 3px #0002}
+.row{display:flex;gap:6px;align-items:center;margin:5px 0;font-size:14px}
+.row label{flex:1}
+input[type=number]{width:90px;padding:6px;border:1px solid #9ab;border-radius:6px;background:#fff9c4;font-size:15px;text-align:center}
+h2{margin:0 0 6px;font-size:16px;color:#2e7d32}
+.it{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
+.it .n{flex:1;font-size:15px}.it button{border:0;background:#2e7d32;color:#fff;border-radius:6px;padding:7px 10px;font-size:14px}
+.it input{width:80px}.done .n{text-decoration:line-through;color:#777}.done button{background:#999}
+.tot{font-size:14px;line-height:1.9}.tot b{color:#c62828}
+.bar{height:8px;background:#cde;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#2e7d32}
+.sm{font-size:12px;border:0;background:#c62828;color:#fff;border-radius:6px;padding:6px 10px}
+</style></head><body>
+<div id="lock" style="position:fixed;inset:0;background:#2e7d32;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:20px"><h1>🔒 مشترياتي</h1><input id="pw" type="password" placeholder="كلمة السر" style="width:80%;max-width:280px;padding:12px;font-size:18px;border-radius:8px;border:0;text-align:center;background:#fff"><label style="font-size:13px"><input type="checkbox" id="rem"> تذكرني على هذا الجهاز</label><button onclick="unlock()" style="padding:10px 30px;font-size:17px;border:0;border-radius:8px;background:#fff;color:#2e7d32">فتح</button><div id="err" style="color:#ffd;min-height:20px"></div></div>
+<header><h1>قائمة مشترياتي</h1><div class="sub" id="cnt"></div><div class="bar" style="margin-top:6px"><i id="pb"></i></div></header>
+<div class="box"><h2>الحساب</h2>
+<div class="row"><label>الميزانية (دينار عراقي)</label><input type="number" id="bud" inputmode="decimal"></div>
+<div class="row"><label>1 دولار = كم دينار</label><input type="number" id="rUSD" inputmode="decimal"></div>
+<div class="row"><label>1 جنيه مصري = كم دينار</label><input type="number" id="rEGP" inputmode="decimal"></div>
+<div class="tot" id="tot"></div></div>
+<div id="todo"></div>
+<div class="box"><h2>تم الشراء</h2><div id="done"></div></div>
+<div class="box"><div class="row"><input id="ng" placeholder="قسم" style="width:90px;background:#fff"><input id="ni" placeholder="بند جديد" style="flex:1;width:auto;background:#fff"><button class="sm" style="background:#2e7d32" onclick="add()">إضافة</button></div>
+<button class="sm" onclick="if(confirm('مسح كل الحالة؟')){localStorage.removeItem('mq');load();render()}">إعادة ضبط</button></div>
+<script>
+var D,K='mq',S,BLOB={"salt":"9OkCrRddJjx4dbKk4k+5Vw==","iv":"X4L+8tDuub6pDMhS","ct":"uoCJjBm32MK94CX/QHVTcIs2rvf7qWv9PVkbkag9i7DHoGgKAzSV7i+B1ADr9qkAFe39TG0J4tRBDoMi5a1P90uaj8El7Us38ULfa9JJAY6BhlFbxYQc5Hx+qgPS6ZYyvv1ToPd0c04VUb2L80xIbHPGtmrPy26PggEcXRpkksC59pbw4Ab7q7SwFuvbtKjDUH+dD9NqrZ4wqxiKp2NMdjfm3b47petU5eRx6p2DTGWik7uTCg2U7vRlTLj92agxBBQhViD8BVtkFXMgLeDYnIZJfBi8gxj36xoIczm+lmWZF5q+VbOhYSbIN7KwjrfuHJybzK1kEoF8LW9Ler78Zv1ck+0KYiyqpT5ogtNk+VxUxeS7049K3O23aFZPKrAJokWPLtQILPiYQayD//i+ppndG6OOeBmT26s2UK9tTEH+jNdmPANawMUCoHBlK9Swz26rlT6yEVf7kkoEdFgcHD/1kVAtcUAQdFTr+1tCyodJ2it9Ssy5+ZeCQpDVe0KzRDAyX4s1Knf4nHGdzBfvgJIiJ1HTvNRAipAG9yse9N/YBhLBr3g5XmJFW65KdGO385XixnPyhJoPJ/ZZJm9PBol4UNzZJNiUlTy9sj7oKe9DzM5Gdfbh1OjRCzKybUCkaIWL3nOQ+DNLeGLrD7obQRYt/kMM/wFm40on+5xneZDolah41e0EelP5km7I5ZVEBQlZJrHV58ikq/itINgIF6XNGWUaFYjMqjS01YHf5XmZfH4V+h+07MLO+6B+UG9hFLkQ9/X/IvtTh6BUCi450mXIa44PPHIF/h05DzeHgxixH9g0qLqVb+kuXBdTxMGkXtgXxVo3jyUMkvrHPY3f71k7ZJJETYwCzZpkiCpDqIOEPKuxp5COlImE5z97X3ujOCne+z83n7PvgxPaD9DQJq2jhNGj+1064PIm1n9TnkGuZHQqyNoPwJzUvJ0lJ+70dX0C6FDLO1lQkJmI1stmpgif4aLLIxX/23/b/VtZy9hcPEmNntmsfHrIQuyxW0Mcvm3GnDIRWdqIdmbXrhuVMH050L9EOtCC48FsZ3rmuxRGAvGxqWWHoBlgM6987JkSY3cp1zUndHoFRyPZq47Ml2i+NetysLLUepjGTIEWnb9NV8xXc0FVUFaAyI02BelkMOrMRa3MAHslvtZ1ZK3xaxYnatI+BV6zUGN78BPDAZB5QCY0DkeVUZVT0U/xIQUH0li9PGIOoq+ch8bpAqV2B0ag33DL6OvwFgRIx27xdJdN/z+JTM9pnHuroQCP/8/2o2DdFlK65e5Gh9XpbyMIEefboKUz5g/AJg/yVoGzpDJWUYmzvV/UhM84ChIefox20qWE35TSYwugXEZUkW4S2pbLVrNwVR4tPrV3g0uCxEvLxh/afbXqNr5Ota0cyULAYbqRtt9g+Wd22LDWOmMmPjQWqFpxQ6tEE7RNgA3RT1khPEPQL+QafY0/d83e8/CVd88tZlDXvhf4SO1gIyRp2NrQ2TE4lPNeLrooSM9HyH53VG0Fn2ASYsCnNuMA0CXbyl+q1g6IDXXL0IUozWrg0ETDWYrnMsD/WDWnEMaLWq1G8B+HWIlzMQINCL28O2vdUPlt59kXQygYfjfw1/Co6yrSEbA5TU5u0u4FDQ+0+Ini3JdShwOR4ITBEMC2sWlofGAULw7Xc0mY2bjjker5ePLGiydLTqiSR97hZp2aTWNdm9c4sdItyC85aof7zM3oh4ygF5XaSxZDOtMxMj/inlraXNr0Ho3/bx1qQ7lH0eWr/Bgg88FjJAjE6uCn3Ht3Cu3QnDTUet98l2A8VVghCvFiJshwXF0+0gu1Dg/SbHXgRoLR8vAeVOPDwHokdTKVgNf7BAJONqKP0sNwPpoWNj4AyH3RobZVXpZTwhlhMAEgCFMvltA="};
+function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S){S={bud:'',rUSD:'',rEGP:'',items:[]};var id=0;for(var g in D)D[g].forEach(function(n){S.items.push({id:id++,g:g,n:n,done:false,p:''})})}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function f(x){return Math.round(x).toLocaleString('en-US')}
+function render(){var t=0,d=0;
+var tg={},dn=[];
+S.items.forEach(function(i){if(i.done){d++;dn.push(i);t+=+i.p||0}else{(tg[i.g]=tg[i.g]||[]).push(i)}});
+var h='';for(var g in tg){h+='<div class="box"><h2>'+g+'</h2>';tg[g].forEach(function(i){h+='<div class="it"><span class="n">'+i.n+'</span><input type="number" inputmode="decimal" placeholder="السعر" value="'+i.p+'" onchange="sp('+i.id+',this.value)"><button onclick="tg('+i.id+')">اشتريت</button></div>'});h+='</div>'}
+if(!h)h='<div class="box">كل البنود اتشرت 🎉</div>';
+document.getElementById('todo').innerHTML=h;
+h='';dn.forEach(function(i){h+='<div class="it done"><span class="n">'+i.n+'</span><span>'+(i.p?f(i.p):'')+'</span><button onclick="tg('+i.id+')">تراجع</button></div>'});
+document.getElementById('done').innerHTML=h||'<div class="n">لسه مفيش</div>';
+document.getElementById('cnt').textContent='اشتريت '+d+' من '+S.items.length+' ، باقي '+(S.items.length-d);
+document.getElementById('pb').style.width=(S.items.length?100*d/S.items.length:0)+'%';
+var o='إجمالي المصروف: <b>'+f(t)+'</b> دينار';
+if(+S.rUSD)o+=' = '+(t/S.rUSD).toFixed(2)+' دولار';
+if(+S.rEGP)o+=' = '+f(t/S.rEGP)+' جنيه';
+if(+S.bud)o+='<br>المتبقي من الميزانية: <b>'+f(S.bud-t)+'</b> دينار';
+document.getElementById('tot').innerHTML=o}
+function tg(id){S.items.forEach(function(i){if(i.id==id)i.done=!i.done});save();render()}
+function sp(id,v){S.items.forEach(function(i){if(i.id==id)i.p=v});save();render()}
+function add(){var g=ng.value.trim()||'أخرى',n=ni.value.trim();if(!n)return;var m=0;S.items.forEach(function(i){m=Math.max(m,i.id+1)});S.items.push({id:m,g:g,n:n,done:false,p:''});ng.value=ni.value='';save();render()}
+['bud','rUSD','rEGP'].forEach(function(k){var e=document.getElementById(k);e.addEventListener('input',function(){S[k]=e.value;save();render()})});
+
+function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function dec(raw){var iv=b64(BLOB.iv),ct=b64(BLOB.ct);var k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);var p=await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},k,ct);return JSON.parse(new TextDecoder().decode(p))}
+async function unlock(rawk){var err=document.getElementById('err');try{var raw=rawk;if(!raw){var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('pw').value),'PBKDF2',false,['deriveBits']);raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64(BLOB.salt),iterations:200000,hash:'SHA-256'},base,256))}
+D=await dec(raw);if(document.getElementById('rem').checked)localStorage.setItem('mk',btoa(String.fromCharCode.apply(null,raw)));
+document.getElementById('lock').style.display='none';start()}catch(e){if(rawk)localStorage.removeItem('mk');err.textContent='كلمة السر غلط'}}
+document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});
+function start(){load();['bud','rUSD','rEGP'].forEach(function(k){document.getElementById(k).value=S[k]});render()}
+var mk=localStorage.getItem('mk');if(mk)unlock(b64(mk));
+</script></body></html>
